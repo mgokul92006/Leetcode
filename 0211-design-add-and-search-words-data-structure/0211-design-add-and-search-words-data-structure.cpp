@@ -1,53 +1,50 @@
-class Node {
+class Trie {
 public:
-    Node* child[26];
-    bool isEnd = false;
-    Node() {
-        for (int i = 0; i < 26; i++)
-            child[i] = NULL;
+    Trie* links[26];
+    bool flag = false;
+    Trie() {
+        for (int i = 0; i < 26; i++) {
+            links[i] = NULL;
+        }
     }
-    bool contains(char c) { return child[c - 'a'] != NULL; }
-    void put(char c, Node* n) { child[c - 'a'] = n; }
-    Node* get(char c) { return child[c - 'a']; }
+    bool isContainskey(char c) { return links[c - 'a'] !=NULL; }
+    void put(char c, Trie* n){ links[c - 'a'] = n;
+    }
+    Trie* next(char c){ return links[c - 'a'];}
 };
 class WordDictionary {
-private:
-    Node* root;
-
 public:
-    WordDictionary() { root = new Node(); }
+    Trie* root;
+    WordDictionary() { root = new Trie(); }
 
     void addWord(string word) {
-        Node* k = root;
+        Trie* n = root;
         for (int i = 0; i < word.size(); i++) {
-            if (!k->contains(word[i])) {
-                k->put(word[i], new Node());
+            if (!n->isContainskey(word[i])) {
+                n->put(word[i], new Trie());
             }
-            k = k->get(word[i]);
+            n = n->next(word[i]);
         }
-        k->isEnd = true;
+        n->flag = true;
     }
-    bool search1(Node* k, int i, string word) {
-        if(i==word.size())
-        return k->isEnd;
+    bool search1(string& word, int i, Trie* n) {
+        if (i == word.size()) {
+            return n->flag;
+        }
         if (word[i] == '.') {
-            for (int j = 0; j < 26; j++) {
-                if (k->child[j] != NULL) {
-                    if (search1(k->child[j], i + 1, word)) {
-                        return true;
-                    }
+            for (char j = 'a'; j <='z'; j++) {
+                if (n->isContainskey(j)) {
+                    if(search1(word, i + 1, n->next(j)))
+                        return 1;
                 }
             }
-            return false;
+        } else {
+                if(n->isContainskey(word[i]))
+                    return search1(word, i + 1, n->next(word[i]));
         }
-        if (!k->contains(word[i]))
-            return false;
-        k = k->get(word[i]);
-        return search1(k,i+1,word);
+        return false;
     }
-    bool search(string word) {
-        return search1(root, 0, word);
-    }
+    bool search(string word) { Trie* curr = root; return search1(word, 0, curr); }
 };
 
 /**
