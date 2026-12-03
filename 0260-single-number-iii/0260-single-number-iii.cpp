@@ -1,14 +1,16 @@
 class Solution {
 public:
     vector<int> singleNumber(vector<int>& nums) {
-        unordered_map<int,int>mp;
+        long long x=0;
         for(auto i:nums)
-            mp[i]++;
-        vector<int>ans;
-        for(auto i:mp){
-            if(i.second==1)
-                ans.push_back(i.first);
+            x=x^i;
+        int x1=0,x2=0;
+        for(int i=0;i<nums.size();i++){
+            if((x & -x) & (nums[i]))
+                x1=x1^nums[i];
+            else
+                x2=x2^nums[i];
         }
-        return ans;
+        return {x1,x2};
     }
 };
