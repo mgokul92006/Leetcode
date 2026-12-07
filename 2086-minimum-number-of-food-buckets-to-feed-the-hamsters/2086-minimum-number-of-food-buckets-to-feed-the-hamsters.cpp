@@ -1,0 +1,26 @@
+class Solution {
+public:
+    int greedy(string& hamsters){
+        int ans=0;
+        for(int i=0;i<hamsters.size();i++){
+            if(hamsters[i]=='H'){
+                if(i-1>=0 && hamsters[i-1]=='B')
+                    continue;
+                else if(i+1<hamsters.size() && hamsters[i+1]=='.'){
+                    ans+=1;
+                    hamsters[i+1]='B';
+                }
+                else if(i-1>=0 && hamsters[i-1]=='.'){
+                    ans+=1;
+                    hamsters[i-1]='B';
+                }
+                else
+                return -1;
+            }
+        }
+        return ans;
+    }
+    int minimumBuckets(string hamsters) {
+        return greedy(hamsters);
+    }
+};
