@@ -1,43 +1,34 @@
 class NumArray {
 public:
-    vector<int>fenwick;
+    vector<int>fen;
     vector<int>org;
-    int n;
+    void update1(int i,int num){
+        i=i+1;
+        for(;i<fen.size();i=i+(i & -i))
+            fen[i]=fen[i]+num;
+    }
     NumArray(vector<int>& nums) {
-        this -> org = nums;
-        n = nums.size();
-        fenwick.assign(n + 1, 0);
-        for(int i = 0; i < n; i++){
-            build(i, org[i]);
+        org=nums;
+        fen.resize(nums.size()+1,0);
+        for(int i=0;i<nums.size();i++){
+            update1(i,nums[i]);
         }
     }
-    void build(int ind, int val) {
-        int i = ind + 1;
-        while(i <= n){
-            fenwick[i] += val;
-            i += (i & (-i));
-        }
+    
+    void update(int index, int val) {
+        int newValue=val-org[index];
+        org[index]=val;
+        update1(index,newValue);
     }
-    void update(int ind, int val){
-        int diff = val - org[ind];
-        int j = ind + 1;
-        while(j <= n){
-            fenwick[j] += diff;
-            j += j & (-j);
-        }
-        org[ind] = val;
-    }
-    int sum(int ind){
-        int s = 0;
-        int j = ind + 1;
-        while(j > 0){
-            s += fenwick[j];
-            j -= (j & (-j));
-        }
-        return s;
+    int range(int i){
+        int sum=0;
+        i=i+1;
+        for(;i>0;i=i-(i & -i))
+            sum = sum +fen[i];
+        return sum;
     }
     int sumRange(int left, int right) {
-        return sum(right) - sum(left - 1);
+        return range(right)-range(left-1);
     }
 };
 
