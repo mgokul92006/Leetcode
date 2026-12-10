@@ -6,10 +6,8 @@ public:
             mp[nums[i]]=i;
         }
         for(int i=0;i<operations.size();i++){
-            if(mp.find(operations[i][0])!=mp.end()){
-                nums[mp[operations[i][0]]]=operations[i][1];
-                mp[operations[i][1]]=mp[operations[i][0]];
-            }
+            nums[mp[operations[i][0]]]=operations[i][1];
+            mp[operations[i][1]]=mp[operations[i][0]];
         }
         return nums;
     }
