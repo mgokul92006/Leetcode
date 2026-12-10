@@ -1,34 +1,49 @@
 class NumArray {
 public:
-    vector<int>fen;
-    vector<int>org;
-    void update1(int i,int num){
-        i=i+1;
-        for(;i<fen.size();i=i+(i & -i))
-            fen[i]=fen[i]+num;
+    vector<int>seg,arr;
+    void build(int ind,vector<int>&nums,int i,int j){
+        if(i==j){
+            seg[ind]=nums[i];
+            return;
+        }
+        int m=(i+j)/2;
+        build(ind*2+1,nums,i,m);
+        build(ind*2+2,nums,m+1,j);
+        seg[ind]=seg[ind*2+1]+seg[ind*2+2];
+    }
+    int query(int ind,int l,int r,int left,int right){
+        if(r<left || right<l)
+        return 0;
+        if(l>=left && r<=right)
+        return seg[ind];
+        int m=(l+r)/2;
+        return query(ind*2+1,l,m,left,right)+query(ind*2+2,m+1,r,left,right);
+    }
+    void update1(int pos,int val,int ind,int i,int j){
+        if(i==j){
+            seg[ind]=val;
+            return;
+        }
+        int m=(i+j)/2;
+        if(pos<=m){
+            update1(pos,val,ind*2+1,i,m);
+        }
+        else
+            update1(pos,val,ind*2+2,m+1,j);
+        seg[ind]=seg[ind*2+1]+seg[ind*2+2];
     }
     NumArray(vector<int>& nums) {
-        org=nums;
-        fen.resize(nums.size()+1,0);
-        for(int i=0;i<nums.size();i++){
-            update1(i,nums[i]);
-        }
+        arr=nums;
+        seg.resize(nums.size()*4,0);
+        build(0,nums,0,nums.size()-1);
     }
     
     void update(int index, int val) {
-        int newValue=val-org[index];
-        org[index]=val;
-        update1(index,newValue);
+        update1(index,val,0,0,arr.size()-1);
     }
-    int range(int i){
-        int sum=0;
-        i=i+1;
-        for(;i>0;i=i-(i & -i))
-            sum = sum +fen[i];
-        return sum;
-    }
+    
     int sumRange(int left, int right) {
-        return range(right)-range(left-1);
+        return query(0,0,arr.size()-1,left,right);
     }
 };
 
